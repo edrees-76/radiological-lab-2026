@@ -54,6 +54,9 @@ export default function App() {
   const [launchOption, setLaunchOption] = useState(null); // 'designer', 'official'
   const [passwordInput, setPasswordInput] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  const [isBypassingGlobalCheck, setIsBypassingGlobalCheck] = useState(() => {
+    return sessionStorage.getItem("bypassGlobalCheck") === "true";
+  });
 
   const triggerSplash = () => {
     setSplashFade(false);
@@ -79,7 +82,7 @@ export default function App() {
 
   // Poll the global launch status every 5 seconds if not launched
   useEffect(() => {
-    if (isLaunched) return;
+    if (isLaunched || isBypassingGlobalCheck) return;
 
     const checkGlobalLaunchStatus = async () => {
       try {
@@ -106,7 +109,7 @@ export default function App() {
     const interval = setInterval(checkGlobalLaunchStatus, 5000);
 
     return () => clearInterval(interval);
-  }, [isLaunched]);
+  }, [isLaunched, isBypassingGlobalCheck]);
 
   const handleLaunch = () => {
     if (launchOption === "designer") {
@@ -124,6 +127,9 @@ export default function App() {
       if (passwordInput === "471976") {
         setIsPreviewMode(false);
         localStorage.setItem("isOfficialLaunch", "true");
+        // Clear the bypass flag if they do official launch
+        sessionStorage.removeItem("bypassGlobalCheck");
+        setIsBypassingGlobalCheck(false);
         // Update the global status to 1 on countAPI to launch for all devices
         fetch("https://countapi.mileshilliard.com/api/v1/set/radiological_lab_official_launch_status_2026?value=1")
           .catch(err => console.error("Error setting launch status:", err));
@@ -917,6 +923,8 @@ export default function App() {
               <button
                 onClick={() => {
                   localStorage.removeItem("isOfficialLaunch");
+                  sessionStorage.setItem("bypassGlobalCheck", "true");
+                  setIsBypassingGlobalCheck(true);
                   setIsLaunched(false);
                   setIsPreviewMode(false);
                   setCurrentSection("login");
@@ -988,6 +996,8 @@ export default function App() {
                     try {
                       await fetch("https://countapi.mileshilliard.com/api/v1/set/radiological_lab_official_launch_status_2026?value=0");
                       localStorage.removeItem("isOfficialLaunch");
+                      sessionStorage.removeItem("bypassGlobalCheck");
+                      setIsBypassingGlobalCheck(false);
                       setIsLaunched(false);
                       setIsPreviewMode(false);
                       setUsername("");
