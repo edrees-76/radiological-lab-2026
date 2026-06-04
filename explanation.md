@@ -38,7 +38,7 @@
 
 ## 5. النشر والرفع النهائي على Netlify وتعديل الرابط
 * تم تغيير اسم وعنوان الموقع على Netlify ليصبح:
-  **[https://radiological-lab-2026.netlify.app/](https://radiological-lab-2026.netlify.app/)**
+  **[https://radiological-lab-2026-v2.netlify.app/](https://radiological-lab-2026-v2.netlify.app/)**
 * **تنبيه وتفسير مبسط لحالة النشر (Netlify Deploy Status):**
   * **ما هي المشكلة ببساطة؟**
     منصة Netlify تمنح كل موقع مجاني حد أقصى لنقل البيانات شهرياً قدره 100 جيجابايت (Bandwidth Limit).
