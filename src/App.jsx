@@ -1090,7 +1090,7 @@ export default function App() {
                     </div>
 
                     {/* 2-Column Grid: Education & Contact */}
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "25px" }} className="presenter-grid-layout">
+                    <div className="presenter-grid-layout">
                       <div className="info-card" style={{ margin: 0, height: "100%" }}>
                         <h3 style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--primary)" }}>
                           <GraduationCap size={18} /> المؤهل العلمي
@@ -1215,7 +1215,7 @@ export default function App() {
                               </div>
 
                               {/* Split Details Section (2 modern columns) */}
-                              <div className="modern-split-section" style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: "20px", marginTop: "20px", marginBottom: "20px" }}>
+                              <div className="modern-split-section">
                                 {/* Right Column: Delegation details */}
                                 <div className="modern-split-card">
                                   <h4>تفاصيل مندوب الجهة والاستلام</h4>
@@ -1305,7 +1305,7 @@ export default function App() {
                               </div>
 
                               {/* Footer Section */}
-                              <div className="modern-footer-section" style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr 1fr", gap: "20px", marginTop: "20px" }}>
+                              <div className="modern-footer-section">
                                 <div className="modern-split-card">
                                   <div className="modern-field-row">
                                     <span className="label">تاريخ الاستلام:</span>
