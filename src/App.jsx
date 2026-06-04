@@ -945,6 +945,39 @@ export default function App() {
 
             <div className="header-controls">
 
+              {isPreviewMode && (
+                <button
+                  className="login-submit-btn"
+                  style={{
+                    background: "linear-gradient(135deg, #ef4444, #b91c1c)",
+                    margin: 0,
+                    padding: "6px 12px",
+                    fontSize: "0.85rem",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    marginLeft: "8px",
+                    height: "36px"
+                  }}
+                  onClick={async () => {
+                    try {
+                      await fetch("https://countapi.mileshilliard.com/api/v1/set/radiological_lab_official_launch_status_2026?value=0");
+                      localStorage.removeItem("isOfficialLaunch");
+                      setIsLaunched(false);
+                      setIsPreviewMode(false);
+                      setUsername("");
+                      setCurrentSection("login");
+                      alert("تمت إعادة تعيين حالة المنظومة إلى وضع 'قريباً...' بنجاح لجميع المستخدمين!");
+                    } catch (err) {
+                      alert("حدث خطأ أثناء إعادة التعيين!");
+                    }
+                  }}
+                >
+                  <AlertTriangle size={14} />
+                  إلغاء الإطلاق الرسمي
+                </button>
+              )}
+
               <button
                 className="logout-btn"
                 onClick={handleLogout}
