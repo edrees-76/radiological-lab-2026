@@ -2066,3 +2066,58 @@ a {
   }
 }
 
+/* ── Bulletproof Mobile Viewport Safety Overrides ── */
+@media (max-width: 768px) {
+  html, body {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden !important;
+  }
+  .app-container {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden !important;
+  }
+  .main-content {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden !important;
+    box-sizing: border-box;
+  }
+  .content-width-limit {
+    width: 100%;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+  .document-preview-box {
+    width: 100%;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    box-sizing: border-box;
+  }
+  .doc-preview-body {
+    width: 100%;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+  }
+  .modern-stage1-container {
+    width: 100%;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+  .table-responsive-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .completion-table-widget {
+    display: block;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+}

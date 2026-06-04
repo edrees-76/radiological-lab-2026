@@ -1273,7 +1273,7 @@ export default function App() {
 
                               {/* Main 12-column Table */}
                               <div className="table-scroll-hint">← اسحب الجدول لليمين أو اليسار للمعاينة →</div>
-                              <div style={{ overflowX: "auto", marginBottom: "20px" }}>
+                              <div className="table-responsive-wrapper" style={{ marginBottom: "20px" }}>
                                 <table className="records-table-preview">
                                   <thead>
                                     <tr>
@@ -1358,7 +1358,7 @@ export default function App() {
                               {stage.form.tableColumns && stage.form.tableColumns.length > 0 && (
                                 <>
                                   <div className="table-scroll-hint">← اسحب الجدول لليمين أو اليسار للمعاينة →</div>
-                                  <div style={{ overflowX: "auto", marginBottom: "20px" }}>
+                                  <div className="table-responsive-wrapper" style={{ marginBottom: "20px" }}>
                                     <table className="records-table-preview">
                                       <thead>
                                         <tr>
