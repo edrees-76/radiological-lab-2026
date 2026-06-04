@@ -859,6 +859,16 @@ export default function App() {
                 <span className="sidebar-link-number"><Award size={14} /></span>
                 <span>إتمام الدورة</span>
               </div>
+              <a
+                href="/poster.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sidebar-link"
+                style={{ textDecoration: "none", color: "inherit" }}
+              >
+                <span className="sidebar-link-number"><Printer size={14} /></span>
+                <span>بوستر الدورة (A4)</span>
+              </a>
             </div>
           </nav>
 

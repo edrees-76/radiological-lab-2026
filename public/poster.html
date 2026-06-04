@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بوستر الدورة التدريبية — الدورة المستندية للمختبر الإشعاعي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #00f2fe;
+      --primary-dark: #00b8d4;
+      --secondary: #4facfe;
+      --bg-dark: #030a16;
+      --card-bg: rgba(10, 25, 47, 0.7);
+      --border-color: rgba(0, 242, 254, 0.2);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #0f172a;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 0;
+      min-height: 100vh;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Action bar */
+    .action-bar {
+      width: 210mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding: 0 10px;
+    }
+
+    .btn-print {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #030a16;
+      border: none;
+      padding: 10px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 30px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .btn-print:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 242, 254, 0.5);
+    }
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      border-radius: 30px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .btn-back:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* A4 Poster Container */
+    .poster {
+      width: 210mm;
+      height: 297mm;
+      background-color: var(--bg-dark);
+      background-image: linear-gradient(135deg, rgba(3, 10, 22, 0.97) 30%, rgba(10, 25, 47, 0.95) 100%);
+      border: 1px solid rgba(0, 242, 254, 0.3);
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 25mm 15mm 15mm 15mm;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+    }
+
+    /* Login Image Integration */
+    .poster-bg-decoration {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 45%;
+      background-image: url('lab_bg.png');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.25;
+      z-index: 1;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%);
+    }
+
+    .poster-glow {
+      position: absolute;
+      top: -10%;
+      right: -10%;
+      width: 50%;
+      height: 50%;
+      background: radial-gradient(circle, rgba(0, 242, 254, 0.12) 0%, rgba(0,0,0,0) 70%);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .poster-content {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    /* Header */
+    .poster-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .designer-logo-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 15px;
+    }
+
+    .designer-logo {
+      height: 80px;
+      width: auto;
+      filter: drop-shadow(0 0 10px rgba(0, 242, 254, 0.3));
+    }
+
+    .badge-course {
+      display: inline-block;
+      background: rgba(0, 242, 254, 0.1);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 4px 16px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 15px;
+    }
+
+    .poster-title {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1.3;
+      background: linear-gradient(135deg, #ffffff 60%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+      text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    }
+
+    .poster-subtitle {
+      font-size: 1.25rem;
+      color: var(--secondary);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .presenter-info {
+      font-size: 1rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .presenter-name {
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .divider {
+      height: 2px;
+      background: linear-gradient(to left, transparent, var(--primary), transparent);
+      margin: 15px 0 25px 0;
+    }
+
+    /* Grid Layout */
+    .poster-body {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 25px;
+      flex-grow: 1;
+      align-items: stretch;
+    }
+
+    /* Right column (Info & features) */
+    .features-column {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .info-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .info-card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-card-text {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      text-align: justify;
+    }
+
+    .feature-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .feature-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .feature-icon {
+      background: rgba(0, 242, 254, 0.1);
+      border: 1px solid var(--border-color);
+      color: var(--primary);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .feature-content h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+
+    .feature-content p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Left column (Image, QR Code, CTA) */
+    .visual-column {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .preview-box {
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(0,0,0,0.3);
+      position: relative;
+      aspect-ratio: 1.6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.85;
+      transition: all 0.5s ease;
+    }
+
+    .preview-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(3, 10, 22, 0.9) 10%, rgba(3, 10, 22, 0) 100%);
+      display: flex;
+      align-items: flex-end;
+      padding: 15px;
+    }
+
+    .preview-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+    }
+
+    /* QR Code Card */
+    .qr-card {
+      background: radial-gradient(circle at top left, rgba(10, 25, 47, 0.9), rgba(3, 10, 22, 0.95));
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-grow: 1;
+    }
+
+    .qr-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .qr-wrapper {
+      background: #fff;
+      padding: 10px;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.2);
+      display: inline-block;
+      margin-bottom: 12px;
+      border: 2px solid var(--primary);
+    }
+
+    .qr-image {
+      width: 140px;
+      height: 140px;
+      display: block;
+    }
+
+    .qr-scan-text {
+      font-size: 0.85rem;
+      color: var(--primary);
+      font-weight: 600;
+      animation: pulse 2s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    /* Footer */
+    .poster-footer {
+      margin-top: 25px;
+      padding-top: 15px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-left {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .footer-right {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: left;
+    }
+
+    .footer-highlight {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        padding: 0;
+        background: #030a16;
+      }
+      .action-bar {
+        display: none;
+      }
+      .poster {
+        border: none;
+        box-shadow: none;
+        width: 210mm;
+        height: 297mm;
+        padding: 20mm 15mm 15mm 15mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Action Bar -->
+  <div class="action-bar">
+    <a href="/" class="btn-back">← العودة للموقع</a>
+    <button class="btn-print" onclick="window.print()">
+      🖨️ طباعة البوستر (A4 PDF)
+    </button>
+  </div>
+
+  <!-- Poster -->
+  <div class="poster">
+    <!-- background decorations -->
+    <div class="poster-bg-decoration"></div>
+    <div class="poster-glow"></div>
+
+    <div class="poster-content">
+      <!-- Header -->
+      <div class="poster-header">
+        <div class="badge-course">دورة تدريبية متخصصة</div>
+        <h1 class="poster-title">رقمنة الدورة المستندية لمختبر التحاليل الإشعاعية</h1>
+        <h2 class="poster-subtitle">من استلام العينة إلى إصدار شهادة التحليل الرسمية</h2>
+        <div class="presenter-info">
+          مقدم الدورة: <span class="presenter-name">م. إدريس فتح الله الهرى</span> | رئيس مختبر القياسات الإشعاعية - بنغازي
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Body -->
+      <div class="poster-body">
+        
+        <!-- Right Column: Info & Features -->
+        <div class="features-column">
+          
+          <div class="info-card">
+            <h3 class="info-card-title">💡 نبذة عن الدورة والمنظومة</h3>
+            <p class="info-card-text">
+              تهدف هذه الدورة إلى تأهيل الكوادر الفنية بالمختبر للتحول الرقمي الكامل في إدارة عينات القياس الإشعاعي. تعتمد الدورة على تطبيق عملي يوثق مسار حركة العينة ويسهل تتبعها خطوة بخطوة لضمان الدقة والحيادية المطلقة بما يتوافق مع المعايير الدولية واللوائح الوطنية.
+            </p>
+          </div>
+
+          <div class="info-card" style="flex-grow: 1;">
+            <h3 class="info-card-title">🎯 المحاور والأهداف الرئيسية</h3>
+            
+            <div class="feature-item">
+              <div class="feature-icon">١</div>
+              <div class="feature-content">
+                <h4>التوافق مع مواصفة ISO/IEC 17025</h4>
+                <p>تطبيق عملي لبنود الجودة، السرية، والحيادية العلمية عبر إخفاء الهوية التجارية للعينات أثناء القياس.</p>
+              </div>
+            </div>
+
+            <div class="feature-item">
+              <div class="feature-icon">٢</div>
+              <div class="feature-content">
+                <h4>رحلة العينة الموثقة بالمراحل الخمس</h4>
+                <p>التدريب التفصيلي على نماذج (الاستلام، التسجيل المركزي، فحص وتحضير العينات، القياس الطيفي، والشهادة النهائية).</p>
+              </div>
+            </div>
+
+            <div class="feature-item">
+              <div class="feature-icon">٣</div>
+              <div class="feature-content">
+                <h4>حماية البيانات كدرع قانوني</h4>
+                <p>التوثيق الكامل لكل خطوة يضمن حماية المحلل والمختبر، ويوفر قاعدة بيانات متكاملة غير قابلة للتعديل أو التلاعب.</p>
+              </div>
+            </div>
+
+            <div class="feature-item">
+              <div class="feature-icon">٤</div>
+              <div class="feature-content">
+                <h4>التدريب الصوتي والإنفوجرافيك</h4>
+                <p>تكامل معرفي يضم بودكاست تعليمي لشرح الجودة ومخططات تفصيلية لخطوات سريان العمل الإداري والتقني.</p>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Left Column: Visuals & QR -->
+        <div class="visual-column">
+          
+          <!-- Image from login page integrated beautifully -->
+          <div class="preview-box">
+            <img src="lab_bg.png" alt="غرفة القياس الإشعاعي" class="preview-image">
+            <div class="preview-overlay">
+              <span class="preview-label">منظومة إدارة مستندات المختبر الإشعاعي</span>
+            </div>
+          </div>
+
+          <!-- QR code card -->
+          <div class="qr-card">
+            <h3 class="qr-title">📱 قم بزيارة المنظومة التفاعلية</h3>
+            <div class="qr-wrapper">
+              <img src="qr_code.png" alt="رمز الاستجابة السريعة للمنظومة" class="qr-image">
+            </div>
+            <span class="qr-scan-text">◀ امسح الكود لمعاينة التطبيق والملفات ▶</span>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="poster-footer">
+        <div class="footer-left">
+          صمم بواسطة المصمم: <span class="footer-highlight">logo_designer</span>
+        </div>
+        <div class="footer-right">
+          مركز القياسات الإشعاعية والتدريب | بنغازي - ليبيا <span class="footer-highlight">2026</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>
