@@ -403,10 +403,19 @@
       font-weight: 700;
     }
 
+    @page {
+      size: A4;
+      margin: 0;
+    }
+
     /* Print Styles */
     @media print {
-      body {
+      html, body {
+        width: 210mm;
+        height: 297mm;
+        margin: 0;
         padding: 0;
+        overflow: hidden;
         background: #f8fafc;
       }
       .action-bar {
@@ -417,7 +426,11 @@
         box-shadow: none;
         width: 210mm;
         height: 297mm;
+        margin: 0;
         padding: 20mm 15mm 15mm 15mm;
+        page-break-inside: avoid;
+        page-break-after: avoid;
+        box-sizing: border-box;
       }
     }
   </style>
