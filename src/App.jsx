@@ -43,23 +43,66 @@ export default function App() {
   const [username, setUsername] = useState("");
   const [role, setRole] = useState("technician");
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [splashVisible, setSplashVisible] = useState(true);
+  const [isLaunched, setIsLaunched] = useState(() => {
+    return localStorage.getItem("isOfficialLaunch") === "true";
+  });
+  const [isPreviewMode, setIsPreviewMode] = useState(false);
+  const [splashVisible, setSplashVisible] = useState(() => {
+    return localStorage.getItem("isOfficialLaunch") === "true";
+  });
   const [splashFade, setSplashFade] = useState(false);
+  const [launchOption, setLaunchOption] = useState(null); // 'designer', 'official'
+  const [passwordInput, setPasswordInput] = useState("");
+  const [passwordError, setPasswordError] = useState("");
 
   useEffect(() => {
-    const fadeTimer = setTimeout(() => {
-      setSplashFade(true);
-    }, 2500);
+    if (isLaunched) {
+      const fadeTimer = setTimeout(() => {
+        setSplashFade(true);
+      }, 2500);
 
-    const removeTimer = setTimeout(() => {
-      setSplashVisible(false);
-    }, 3000);
+      const removeTimer = setTimeout(() => {
+        setSplashVisible(false);
+      }, 3000);
 
-    return () => {
-      clearTimeout(fadeTimer);
-      clearTimeout(removeTimer);
-    };
-  }, []);
+      return () => {
+        clearTimeout(fadeTimer);
+        clearTimeout(removeTimer);
+      };
+    }
+  }, [isLaunched]);
+
+  const triggerSplash = () => {
+    setSplashFade(false);
+    setSplashVisible(true);
+  };
+
+  const handleLaunch = () => {
+    if (launchOption === "designer") {
+      if (passwordInput === "1222004") {
+        setIsPreviewMode(true);
+        triggerSplash();
+        setIsLaunched(true);
+        setPasswordError("");
+        setPasswordInput("");
+        setLaunchOption(null);
+      } else {
+        setPasswordError("كلمة المرور غير صحيحة!");
+      }
+    } else if (launchOption === "official") {
+      if (passwordInput === "471976") {
+        setIsPreviewMode(false);
+        localStorage.setItem("isOfficialLaunch", "true");
+        triggerSplash();
+        setIsLaunched(true);
+        setPasswordError("");
+        setPasswordInput("");
+        setLaunchOption(null);
+      } else {
+        setPasswordError("كلمة المرور غير صحيحة!");
+      }
+    }
+  };
 
   const handleLogin = () => {
     if (!username.trim()) {
@@ -71,16 +114,21 @@ export default function App() {
   const handleLogout = () => {
     setUsername("");
     setCurrentSection("login");
-    setSplashFade(false);
-    setSplashVisible(true);
+    if (isPreviewMode) {
+      setIsLaunched(false);
+      setIsPreviewMode(false);
+    } else {
+      setSplashFade(false);
+      setSplashVisible(true);
 
-    setTimeout(() => {
-      setSplashFade(true);
-    }, 2500);
+      setTimeout(() => {
+        setSplashFade(true);
+      }, 2500);
 
-    setTimeout(() => {
-      setSplashVisible(false);
-    }, 3000);
+      setTimeout(() => {
+        setSplashVisible(false);
+      }, 3000);
+    }
   };
 
   // Sync theme to body
@@ -709,7 +757,7 @@ export default function App() {
   };
 
   return (
-    <div className={`app-container ${currentSection === "login" ? "login-mode" : ""}`}>
+    <div className={`app-container ${(currentSection === "login" || !isLaunched) ? "login-mode" : ""}`}>
       {splashVisible && (
         <div className={`splash-screen ${splashFade ? "fade-out" : ""}`}>
           <div className="splash-logo-container">
@@ -717,7 +765,103 @@ export default function App() {
           </div>
         </div>
       )}
-      {currentSection === "login" ? (
+      {!isLaunched ? (
+        <div
+          className="login-screen coming-soon-screen"
+          style={{ backgroundImage: `url(${labBg})` }}
+        >
+          <div className="login-overlay"></div>
+
+          <div className="login-content-box glass-panel" style={{ maxWidth: "480px" }}>
+            <h1 className="login-main-title" style={{ fontSize: "2rem" }}>قريباً...</h1>
+            <h2 className="login-sub-title" style={{ fontSize: "1.4rem", margin: "10px 0" }}>
+              {content.title}
+            </h2>
+            <div className="login-title-divider"></div>
+            <p className="login-tagline" style={{ marginBottom: "25px" }}>من استلام العينة إلى إصدار الشهادة</p>
+
+            {launchOption === null ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: "12px", width: "100%" }}>
+                <button 
+                  className="login-submit-btn" 
+                  style={{ background: "linear-gradient(135deg, #0ea5e9, #2563eb)", margin: 0 }}
+                  onClick={() => setLaunchOption("designer")}
+                >
+                  دخول المصمم (معاينة)
+                </button>
+                <button 
+                  className="login-submit-btn" 
+                  style={{ background: "linear-gradient(135deg, #22c55e, #15803d)", margin: 0 }}
+                  onClick={() => setLaunchOption("official")}
+                >
+                  الاطلاق الرسمي للمنظومة
+                </button>
+              </div>
+            ) : (
+              <div style={{ width: "100%", textAlign: "right" }}>
+                <h3 style={{ color: "#fff", marginBottom: "12px", fontSize: "1.05rem", fontWeight: "700" }}>
+                  {launchOption === "designer" ? "مرحباً بالمصمم، يرجى إدخال كلمة المرور للمعاينة:" : "تأكيد الإطلاق الرسمي، يرجى إدخال كلمة المرور:"}
+                </h3>
+                <input 
+                  type="password"
+                  placeholder="كلمة المرور"
+                  value={passwordInput}
+                  onChange={(e) => setPasswordInput(e.target.value)}
+                  style={{
+                    width: "100%",
+                    padding: "12px 15px",
+                    borderRadius: "8px",
+                    border: "1px solid rgba(14, 165, 233, 0.3)",
+                    background: "rgba(255,255,255,0.9)",
+                    color: "#0f172a",
+                    fontSize: "1rem",
+                    marginBottom: "10px",
+                    fontFamily: "inherit",
+                    textAlign: "center"
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") handleLaunch();
+                  }}
+                  autoFocus
+                />
+                {passwordError && (
+                  <p style={{ color: "#ef4444", fontSize: "0.88rem", fontWeight: "600", marginBottom: "10px", textAlign: "center" }}>
+                    ⚠️ {passwordError}
+                  </p>
+                )}
+                <div style={{ display: "flex", gap: "10px" }}>
+                  <button 
+                    className="login-submit-btn" 
+                    onClick={handleLaunch}
+                    style={{ flex: 1, padding: "10px", margin: 0 }}
+                  >
+                    تأكيد الدخول
+                  </button>
+                  <button 
+                    className="login-submit-btn" 
+                    onClick={() => {
+                      setLaunchOption(null);
+                      setPasswordInput("");
+                      setPasswordError("");
+                    }}
+                    style={{ flex: 1, padding: "10px", margin: 0, background: "rgba(255, 255, 255, 0.15)", border: "1px solid rgba(255, 255, 255, 0.3)" }}
+                  >
+                    إلغاء
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="login-footer">
+            <div className="login-author">
+              <span>👤 إعداد وتقديم:</span>
+              <strong>م. إدريس فتح الله الهرى</strong>
+            </div>
+            <div className="login-year">2026</div>
+          </div>
+        </div>
+      ) : currentSection === "login" ? (
         <div
           className="login-screen"
           style={{ backgroundImage: `url(${labBg})` }}
