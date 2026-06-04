@@ -912,6 +912,31 @@ export default function App() {
             <button className="login-submit-btn" onClick={handleLogin}>
               دخول إلى الدورة المستندية
             </button>
+
+            {isLaunched && (
+              <button
+                onClick={() => {
+                  localStorage.removeItem("isOfficialLaunch");
+                  setIsLaunched(false);
+                  setIsPreviewMode(false);
+                  setCurrentSection("login");
+                }}
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "rgba(255, 255, 255, 0.6)",
+                  fontSize: "0.85rem",
+                  cursor: "pointer",
+                  textDecoration: "underline",
+                  marginTop: "16px",
+                  display: "inline-block",
+                  width: "100%",
+                  textAlign: "center"
+                }}
+              >
+                العودة لبوابة الانتظار (وضع المصمم)
+              </button>
+            )}
           </div>
 
           <div className="login-footer">
