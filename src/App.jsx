@@ -55,6 +55,11 @@ export default function App() {
   const [passwordInput, setPasswordInput] = useState("");
   const [passwordError, setPasswordError] = useState("");
 
+  const triggerSplash = () => {
+    setSplashFade(false);
+    setSplashVisible(true);
+  };
+
   useEffect(() => {
     if (isLaunched) {
       const fadeTimer = setTimeout(() => {
@@ -72,10 +77,36 @@ export default function App() {
     }
   }, [isLaunched]);
 
-  const triggerSplash = () => {
-    setSplashFade(false);
-    setSplashVisible(true);
-  };
+  // Poll the global launch status every 5 seconds if not launched
+  useEffect(() => {
+    if (isLaunched) return;
+
+    const checkGlobalLaunchStatus = async () => {
+      try {
+        const response = await fetch(
+          "https://countapi.mileshilliard.com/api/v1/get/radiological_lab_official_launch_status_2026"
+        );
+        if (response.ok) {
+          const data = await response.json();
+          if (data && data.value > 0) {
+            localStorage.setItem("isOfficialLaunch", "true");
+            triggerSplash();
+            setIsLaunched(true);
+          }
+        }
+      } catch (err) {
+        console.error("Error checking launch status:", err);
+      }
+    };
+
+    // Check immediately
+    checkGlobalLaunchStatus();
+
+    // Set up polling interval
+    const interval = setInterval(checkGlobalLaunchStatus, 5000);
+
+    return () => clearInterval(interval);
+  }, [isLaunched]);
 
   const handleLaunch = () => {
     if (launchOption === "designer") {
@@ -93,6 +124,9 @@ export default function App() {
       if (passwordInput === "471976") {
         setIsPreviewMode(false);
         localStorage.setItem("isOfficialLaunch", "true");
+        // Update the global status to 1 on countAPI to launch for all devices
+        fetch("https://countapi.mileshilliard.com/api/v1/set/radiological_lab_official_launch_status_2026?value=1")
+          .catch(err => console.error("Error setting launch status:", err));
         triggerSplash();
         setIsLaunched(true);
         setPasswordError("");
