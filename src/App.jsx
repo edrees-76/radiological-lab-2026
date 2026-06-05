@@ -57,6 +57,8 @@ export default function App() {
   const [isBypassingGlobalCheck, setIsBypassingGlobalCheck] = useState(() => {
     return sessionStorage.getItem("bypassGlobalCheck") === "true";
   });
+  const [designerTapCount, setDesignerTapCount] = useState(0);
+  const [showDesignerLink, setShowDesignerLink] = useState(false);
 
   const triggerSplash = () => {
     setSplashFade(false);
@@ -935,7 +937,7 @@ export default function App() {
               دخول إلى الدورة المستندية
             </button>
 
-            {isLaunched && (
+            {isLaunched && (isPreviewMode || showDesignerLink) && (
               <button
                 onClick={() => {
                   localStorage.removeItem("isOfficialLaunch");
@@ -943,6 +945,8 @@ export default function App() {
                   setIsBypassingGlobalCheck(true);
                   setIsLaunched(false);
                   setIsPreviewMode(false);
+                  setShowDesignerLink(false);
+                  setDesignerTapCount(0);
                   setCurrentSection("login");
                 }}
                 style={{
@@ -968,7 +972,18 @@ export default function App() {
               <span>👤 إعداد وتقديم:</span>
               <strong>م. إدريس فتح الله الهرى</strong>
             </div>
-            <div className="login-year">2026</div>
+            <div
+              className="login-year"
+              onClick={() => {
+                const newCount = designerTapCount + 1;
+                setDesignerTapCount(newCount);
+                if (newCount >= 5) {
+                  setShowDesignerLink(true);
+                  setDesignerTapCount(0);
+                }
+              }}
+              style={{ cursor: "default", userSelect: "none" }}
+            >2026</div>
             <div className="login-dept">
               مركز القياسات الإشعاعية والتدريب - مختبر التحاليل و القياسات الاشعاعية بنغازي
             </div>
