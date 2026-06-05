@@ -80,9 +80,11 @@ export default function App() {
     }
   }, [isLaunched]);
 
-  // Poll the global launch status every 5 seconds if not launched
+  // Poll the global launch status every 5 seconds
   useEffect(() => {
-    if (isLaunched || isBypassingGlobalCheck) return;
+    if (isBypassingGlobalCheck) return;
+
+    let active = true;
 
     const checkGlobalLaunchStatus = async () => {
       try {
@@ -91,10 +93,21 @@ export default function App() {
         );
         if (response.ok) {
           const data = await response.json();
-          if (data && data.value > 0) {
-            localStorage.setItem("isOfficialLaunch", "true");
-            triggerSplash();
-            setIsLaunched(true);
+          if (active) {
+            if (data && data.value > 0) {
+              if (!isLaunched) {
+                localStorage.setItem("isOfficialLaunch", "true");
+                triggerSplash();
+                setIsLaunched(true);
+              }
+            } else {
+              if (isLaunched) {
+                localStorage.removeItem("isOfficialLaunch");
+                setIsLaunched(false);
+                setIsPreviewMode(false);
+                setCurrentSection("login");
+              }
+            }
           }
         }
       } catch (err) {
@@ -108,7 +121,10 @@ export default function App() {
     // Set up polling interval
     const interval = setInterval(checkGlobalLaunchStatus, 5000);
 
-    return () => clearInterval(interval);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
   }, [isLaunched, isBypassingGlobalCheck]);
 
   const handleLaunch = () => {
