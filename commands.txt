@@ -6,7 +6,17 @@ cd webapp
 npm install
 npm run dev
 
-# لرفع المنظومة يدوياً على Netlify (بسبب نفاد نقاط البناء):
+# لتوليد ملف الـ PDF:
+python build_pdf.py
+
+# لتشغيل المنظومة محلياً:
+cd webapp
+npm install
+npm run dev
+
+# لرفع المنظومة يدوياً على Netlify (بسبب نفاد حصة البناء التلقائي والـ CLI):
+# نعم، التحديث لم يظهر تلقائياً لأن Netlify أوقف البناء من GitHub والـ CLI لنفاد الحصة.
+# الحل الوحيد لتحديث الموقع هو:
 # 1. قم ببناء المشروع محلياً باستخدام الأمر:
 #    npm run build
-# 2. اسحب مجلد webapp/dist وأسقطه في منطقة الرفع (Drag and drop) على صفحة Netlify.
+# 2. اسحب مجلد webapp/dist وأسقطه في منطقة الرفع (Drag and drop) على صفحة Netlify في المتصفح ليتم التحديث فوراً.
