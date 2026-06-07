@@ -133,6 +133,8 @@ export default function App() {
     if (launchOption === "designer") {
       if (passwordInput === "1222004") {
         setIsPreviewMode(true);
+        sessionStorage.setItem("bypassGlobalCheck", "true");
+        setIsBypassingGlobalCheck(true);
         triggerSplash();
         setIsLaunched(true);
         setPasswordError("");
@@ -937,17 +939,36 @@ export default function App() {
               دخول إلى الدورة المستندية
             </button>
 
-            {isLaunched && (isPreviewMode || showDesignerLink) && (
+            {isLaunched && (
               <button
-                onClick={() => {
-                  localStorage.removeItem("isOfficialLaunch");
-                  sessionStorage.setItem("bypassGlobalCheck", "true");
-                  setIsBypassingGlobalCheck(true);
-                  setIsLaunched(false);
-                  setIsPreviewMode(false);
-                  setShowDesignerLink(false);
-                  setDesignerTapCount(0);
-                  setCurrentSection("login");
+                onClick={async () => {
+                  const pw = window.prompt("يرجى إدخال كلمة المرور لإيقاف الإطلاق والعودة لوضع المصمم:");
+                  if (pw === "1222004" || pw === "471976") {
+                    try {
+                      await fetch("https://countapi.mileshilliard.com/api/v1/set/radiological_lab_official_launch_status_2026?value=0");
+                      localStorage.removeItem("isOfficialLaunch");
+                      sessionStorage.setItem("bypassGlobalCheck", "true");
+                      setIsBypassingGlobalCheck(true);
+                      setIsLaunched(false);
+                      setIsPreviewMode(false);
+                      setShowDesignerLink(false);
+                      setDesignerTapCount(0);
+                      setCurrentSection("login");
+                      alert("تم إيقاف الإطلاق الرسمي والعودة لوضع المعاينة بنجاح!");
+                    } catch (err) {
+                      alert("حدث خطأ أثناء الاتصال بالخادم، ولكن تم تحويل مظهر جهازك لوضع المصمم.");
+                      localStorage.removeItem("isOfficialLaunch");
+                      sessionStorage.setItem("bypassGlobalCheck", "true");
+                      setIsBypassingGlobalCheck(true);
+                      setIsLaunched(false);
+                      setIsPreviewMode(false);
+                      setShowDesignerLink(false);
+                      setDesignerTapCount(0);
+                      setCurrentSection("login");
+                    }
+                  } else if (pw !== null) {
+                    alert("كلمة المرور غير صحيحة!");
+                  }
                 }}
                 style={{
                   background: "none",
@@ -962,7 +983,7 @@ export default function App() {
                   textAlign: "center"
                 }}
               >
-                العودة لبوابة الانتظار (وضع المصمم)
+                العودة لبوابة الانتظار وإلغاء الإطلاق (وضع المصمم)
               </button>
             )}
           </div>
