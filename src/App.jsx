@@ -43,6 +43,18 @@ export default function App() {
   const [username, setUsername] = useState("");
   const [role, setRole] = useState("technician");
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [isAdminDevice, setIsAdminDevice] = useState(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const isDev = 
+      window.location.hostname === "localhost" || 
+      window.location.hostname === "127.0.0.1" || 
+      urlParams.get("admin") === "true" ||
+      localStorage.getItem("isAdminDevice") === "true";
+    if (isDev) {
+      localStorage.setItem("isAdminDevice", "true");
+    }
+    return isDev;
+  });
   const [isLaunched, setIsLaunched] = useState(() => {
     return localStorage.getItem("isOfficialLaunch") === "true";
   });
@@ -82,7 +94,7 @@ export default function App() {
     }
   }, [isLaunched]);
 
-  // Poll the global launch status every 5 seconds
+  // Poll the global launch status every 5 seconds (with bypass for admin preview)
   useEffect(() => {
     if (isBypassingGlobalCheck) return;
 
@@ -103,7 +115,7 @@ export default function App() {
                 setIsLaunched(true);
               }
             } else {
-              if (isLaunched) {
+              if (isLaunched && !isPreviewMode) {
                 localStorage.removeItem("isOfficialLaunch");
                 setIsLaunched(false);
                 setIsPreviewMode(false);
@@ -117,17 +129,14 @@ export default function App() {
       }
     };
 
-    // Check immediately
     checkGlobalLaunchStatus();
-
-    // Set up polling interval
     const interval = setInterval(checkGlobalLaunchStatus, 5000);
 
     return () => {
       active = false;
       clearInterval(interval);
     };
-  }, [isLaunched, isBypassingGlobalCheck]);
+  }, [isLaunched, isBypassingGlobalCheck, isPreviewMode]);
 
   const handleLaunch = () => {
     if (launchOption === "designer") {
@@ -840,76 +849,82 @@ export default function App() {
             <div className="login-title-divider"></div>
             <p className="login-tagline" style={{ marginBottom: "25px" }}>من استلام العينة إلى إصدار الشهادة</p>
 
-            {launchOption === null ? (
-              <div style={{ display: "flex", flexDirection: "column", gap: "12px", width: "100%" }}>
-                <button 
-                  className="login-submit-btn" 
-                  style={{ background: "linear-gradient(135deg, #0ea5e9, #2563eb)", margin: 0 }}
-                  onClick={() => setLaunchOption("designer")}
-                >
-                  دخول المصمم (معاينة)
-                </button>
-                <button 
-                  className="login-submit-btn" 
-                  style={{ background: "linear-gradient(135deg, #22c55e, #15803d)", margin: 0 }}
-                  onClick={() => setLaunchOption("official")}
-                >
-                  الاطلاق الرسمي للمنظومة
-                </button>
-              </div>
-            ) : (
-              <div style={{ width: "100%", textAlign: "right" }}>
-                <h3 style={{ color: "#fff", marginBottom: "12px", fontSize: "1.05rem", fontWeight: "700" }}>
-                  {launchOption === "designer" ? "مرحباً بالمصمم، يرجى إدخال كلمة المرور للمعاينة:" : "تأكيد الإطلاق الرسمي، يرجى إدخال كلمة المرور:"}
-                </h3>
-                <input 
-                  type="password"
-                  placeholder="كلمة المرور"
-                  value={passwordInput}
-                  onChange={(e) => setPasswordInput(e.target.value)}
-                  style={{
-                    width: "100%",
-                    padding: "12px 15px",
-                    borderRadius: "8px",
-                    border: "1px solid rgba(14, 165, 233, 0.3)",
-                    background: "rgba(255,255,255,0.9)",
-                    color: "#0f172a",
-                    fontSize: "1rem",
-                    marginBottom: "10px",
-                    fontFamily: "inherit",
-                    textAlign: "center"
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") handleLaunch();
-                  }}
-                  autoFocus
-                />
-                {passwordError && (
-                  <p style={{ color: "#ef4444", fontSize: "0.88rem", fontWeight: "600", marginBottom: "10px", textAlign: "center" }}>
-                    ⚠️ {passwordError}
-                  </p>
-                )}
-                <div style={{ display: "flex", gap: "10px" }}>
+            {isAdminDevice ? (
+              launchOption === null ? (
+                <div style={{ display: "flex", flexDirection: "column", gap: "12px", width: "100%" }}>
                   <button 
                     className="login-submit-btn" 
-                    onClick={handleLaunch}
-                    style={{ flex: 1, padding: "10px", margin: 0 }}
+                    style={{ background: "linear-gradient(135deg, #0ea5e9, #2563eb)", margin: 0 }}
+                    onClick={() => setLaunchOption("designer")}
                   >
-                    تأكيد الدخول
+                    دخول المصمم (معاينة)
                   </button>
                   <button 
                     className="login-submit-btn" 
-                    onClick={() => {
-                      setLaunchOption(null);
-                      setPasswordInput("");
-                      setPasswordError("");
-                    }}
-                    style={{ flex: 1, padding: "10px", margin: 0, background: "rgba(255, 255, 255, 0.15)", border: "1px solid rgba(255, 255, 255, 0.3)" }}
+                    style={{ background: "linear-gradient(135deg, #22c55e, #15803d)", margin: 0 }}
+                    onClick={() => setLaunchOption("official")}
                   >
-                    إلغاء
+                    الاطلاق الرسمي للمنظومة
                   </button>
                 </div>
-              </div>
+              ) : (
+                <div style={{ width: "100%", textAlign: "right" }}>
+                  <h3 style={{ color: "#fff", marginBottom: "12px", fontSize: "1.05rem", fontWeight: "700" }}>
+                    {launchOption === "designer" ? "مرحباً بالمصمم، يرجى إدخال كلمة المرور للمعاينة:" : "تأكيد الإطلاق الرسمي، يرجى إدخال كلمة المرور:"}
+                  </h3>
+                  <input 
+                    type="password"
+                    placeholder="كلمة المرور"
+                    value={passwordInput}
+                    onChange={(e) => setPasswordInput(e.target.value)}
+                    style={{
+                      width: "100%",
+                      padding: "12px 15px",
+                      borderRadius: "8px",
+                      border: "1px solid rgba(14, 165, 233, 0.3)",
+                      background: "rgba(255,255,255,0.9)",
+                      color: "#0f172a",
+                      fontSize: "1rem",
+                      marginBottom: "10px",
+                      fontFamily: "inherit",
+                      textAlign: "center"
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") handleLaunch();
+                    }}
+                    autoFocus
+                  />
+                  {passwordError && (
+                    <p style={{ color: "#ef4444", fontSize: "0.88rem", fontWeight: "600", marginBottom: "10px", textAlign: "center" }}>
+                      ⚠️ {passwordError}
+                    </p>
+                  )}
+                  <div style={{ display: "flex", gap: "10px" }}>
+                    <button 
+                      className="login-submit-btn" 
+                      onClick={handleLaunch}
+                      style={{ flex: 1, padding: "10px", margin: 0 }}
+                    >
+                      تأكيد الدخول
+                    </button>
+                    <button 
+                      className="login-submit-btn" 
+                      onClick={() => {
+                        setLaunchOption(null);
+                        setPasswordInput("");
+                        setPasswordError("");
+                      }}
+                      style={{ flex: 1, padding: "10px", margin: 0, background: "rgba(255, 255, 255, 0.15)", border: "1px solid rgba(255, 255, 255, 0.3)" }}
+                    >
+                      إلغاء
+                    </button>
+                  </div>
+                </div>
+              )
+            ) : (
+              <p style={{ color: "#e2e8f0", fontSize: "1.1rem", textAlign: "center", direction: "rtl", fontWeight: "bold", padding: "15px 0" }}>
+                يرجى الانتظار حتى يتم إطلاق المنظومة رسمياً من قبل الإدارة.
+              </p>
             )}
           </div>
 
@@ -939,7 +954,7 @@ export default function App() {
               دخول إلى الدورة المستندية
             </button>
 
-            {isLaunched && (
+            {isLaunched && isAdminDevice && (
               <button
                 onClick={async () => {
                   const pw = window.prompt("يرجى إدخال كلمة المرور لإيقاف الإطلاق والعودة لوضع المصمم:");
@@ -999,7 +1014,14 @@ export default function App() {
                 const newCount = designerTapCount + 1;
                 setDesignerTapCount(newCount);
                 if (newCount >= 5) {
-                  setShowDesignerLink(true);
+                  const pw = window.prompt("يرجى إدخال رمز التحقق لتنشيط وضع المسؤول (Admin Mode):");
+                  if (pw === "1222004" || pw === "471976") {
+                    setIsAdminDevice(true);
+                    localStorage.setItem("isAdminDevice", "true");
+                    alert("تم تنشيط وضع المسؤول بنجاح!");
+                  } else {
+                    alert("رمز التحقق غير صحيح!");
+                  }
                   setDesignerTapCount(0);
                 }
               }}
@@ -1030,7 +1052,7 @@ export default function App() {
 
             <div className="header-controls">
 
-              {isPreviewMode && (
+              {isAdminDevice && isLaunched && (
                 <button
                   className="login-submit-btn"
                   style={{
@@ -1654,7 +1676,9 @@ export default function App() {
                         const IconComponent = {
                           Library: Library,
                           Award: Award,
-                          Activity: Activity
+                          Activity: Activity,
+                          BookOpen: BookOpen,
+                          FileText: FileText
                         }[category.icon] || BookOpen;
 
                         return (
@@ -1702,7 +1726,7 @@ export default function App() {
                                     </ul>
                                   </div>
 
-                                  {(item.pdfUrl || item.excelUrl || item.audioUrl || item.imageUrl) && (
+                                  {(item.pdfUrl || item.excelUrl || item.audioUrl || item.imageUrl || item.videoUrl) && (
                                     <div style={{ marginTop: "15px", paddingTop: "15px", borderTop: "1px dashed var(--border-glass)", display: "flex", flexDirection: "column", gap: "15px" }}>
                                       {item.imageUrl && (
                                         <div className="infographic-preview-container" style={{ position: "relative", overflow: "hidden", borderRadius: "var(--radius-md)", border: "1px solid var(--border-glass)", background: "rgba(0,0,0,0.2)", padding: "10px", width: "100%" }}>
@@ -1768,6 +1792,19 @@ export default function App() {
                                               src={item.audioUrl}
                                               controls
                                               style={{ width: "100%", height: "36px", borderRadius: "18px" }}
+                                            />
+                                          </div>
+                                        )}
+
+                                        {item.videoUrl && (
+                                          <div style={{ display: "flex", flexDirection: "column", gap: "6px", flex: 1, minWidth: "280px", maxWidth: "500px" }}>
+                                            <span style={{ fontSize: "0.78rem", fontWeight: "bold", color: "var(--text-muted)", display: "flex", alignItems: "center", gap: "4px" }}>
+                                              📹 الشرح المرئي للمرجع:
+                                            </span>
+                                            <video
+                                              src={item.videoUrl}
+                                              controls
+                                              style={{ width: "100%", borderRadius: "var(--radius-md)", border: "1px solid var(--border-glass)" }}
                                             />
                                           </div>
                                         )}
