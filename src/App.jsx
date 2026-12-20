@@ -26,7 +26,13 @@ import {
   Phone,
   MapPin,
   GraduationCap,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Download,
+  Maximize2,
+  Headphones,
+  Video,
+  Layers,
+  Search
 } from "lucide-react";
 import content from "./content.json";
 import labBg from "./assets/lab_bg.png";
@@ -36,10 +42,35 @@ export default function App() {
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem("theme") || "light";
   });
-  const [completedStages, setCompletedStages] = useState(new Set());
+  const [completedStages, setCompletedStages] = useState(() => {
+    try {
+      const saved = localStorage.getItem("completedStages_v1");
+      return saved ? new Set(JSON.parse(saved)) : new Set();
+    } catch {
+      return new Set();
+    }
+  });
   const [activeTooltip, setActiveTooltip] = useState(null);
-  const [quizAnswers, setQuizAnswers] = useState({}); // questionIndex -> optionIndex
-  const [score, setScore] = useState(0);
+  const [quizAnswers, setQuizAnswers] = useState(() => {
+    try {
+      const saved = localStorage.getItem("quizAnswers_v1");
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  }); // questionIndex -> optionIndex
+  const [score, setScore] = useState(() => {
+    try {
+      const saved = localStorage.getItem("quizScore_v1");
+      return saved ? Number(saved) : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const [stagesDrawerOpen, setStagesDrawerOpen] = useState(false);
+  const [refSearch, setRefSearch] = useState("");
+  const [refFilter, setRefFilter] = useState("all");
+  const [lightboxItem, setLightboxItem] = useState(null);
   const [username, setUsername] = useState("");
   const [role, setRole] = useState("technician");
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -206,6 +237,29 @@ export default function App() {
     localStorage.setItem("theme", theme);
   }, [theme]);
 
+  // Persist learner progress, quiz answers, and score
+  useEffect(() => {
+    try {
+      localStorage.setItem("completedStages_v1", JSON.stringify([...completedStages]));
+    } catch {
+      /* ignore storage errors */
+    }
+  }, [completedStages]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("quizAnswers_v1", JSON.stringify(quizAnswers));
+      localStorage.setItem("quizScore_v1", String(score));
+    } catch {
+      /* ignore storage errors */
+    }
+  }, [quizAnswers, score]);
+
+  const totalQuizQuestions = content.stages.reduce(
+    (sum, s) => sum + (s.quiz ? s.quiz.length : 0),
+    0
+  );
+
   // Navigate to section
   const goTo = (id) => {
     if (id === currentSection) return;
@@ -281,9 +335,13 @@ export default function App() {
           newResult.push(
             <span
               key={term + idx}
+              tabIndex={0}
+              role="button"
               className="interactive-glossary-term"
               onMouseEnter={() => handleGlossaryHover(term + idx, true)}
               onMouseLeave={() => handleGlossaryHover(term + idx, false)}
+              onFocus={() => handleGlossaryHover(term + idx, true)}
+              onBlur={() => handleGlossaryHover(term + idx, false)}
               onClick={() => handleGlossaryHover(term + idx, activeTooltip !== term + idx)}
             >
               {matchedTerm}
@@ -1046,7 +1104,7 @@ export default function App() {
                 <Menu size={18} />
               </button>
               <div className="brand-details">
-                <h1>{content.title}</h1>
+                <h1>نظام الدورة المستندية للعينات</h1>
               </div>
             </div>
 
@@ -1127,20 +1185,24 @@ export default function App() {
           <nav className={`app-sidebar ${sidebarOpen ? "" : "collapsed"}`}>
             <div className="sidebar-heading">مقدمة</div>
             <div className="sidebar-nav">
-              <div
+              <button
+                type="button"
+                aria-current={currentSection === "intro" ? "page" : undefined}
                 className={`sidebar-link ${currentSection === "intro" ? "active" : ""}`}
                 onClick={() => goTo("intro")}
               >
                 <span className="sidebar-link-number"><Home size={14} /></span>
                 <span>مقدمة الدورة</span>
-              </div>
-              <div
+              </button>
+              <button
+                type="button"
+                aria-current={currentSection === "presenter" ? "page" : undefined}
                 className={`sidebar-link ${currentSection === "presenter" ? "active" : ""}`}
                 onClick={() => goTo("presenter")}
               >
                 <span className="sidebar-link-number"><User size={14} /></span>
                 <span>مقدم الدورة</span>
-              </div>
+              </button>
             </div>
 
             <div className="sidebar-heading">المراحل الخمس للعينات</div>
@@ -1149,8 +1211,10 @@ export default function App() {
                 const isCompleted = completedStages.has(stage.id);
                 const isActive = currentSection === stage.id;
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={stage.id}
+                    aria-current={isActive ? "page" : undefined}
                     className={`sidebar-link ${isActive ? "active" : ""} ${isCompleted ? "completed" : ""}`}
                     onClick={() => goTo(stage.id)}
                   >
@@ -1158,27 +1222,31 @@ export default function App() {
                       {isCompleted ? <Check size={12} strokeWidth={3} /> : stage.num}
                     </span>
                     <span>{stage.title.split(": ")[1]}</span>
-                  </div>
+                  </button>
                 );
               })}
             </div>
 
             <div className="sidebar-heading">الخاتمة والمراجع</div>
             <div className="sidebar-nav">
-              <div
+              <button
+                type="button"
+                aria-current={currentSection === "references" ? "page" : undefined}
                 className={`sidebar-link ${currentSection === "references" ? "active" : ""}`}
                 onClick={() => goTo("references")}
               >
                 <span className="sidebar-link-number"><Library size={14} /></span>
                 <span>المراجع والمصادر</span>
-              </div>
-              <div
+              </button>
+              <button
+                type="button"
+                aria-current={currentSection === "done" ? "page" : undefined}
                 className={`sidebar-link ${currentSection === "done" ? "active" : ""}`}
                 onClick={() => goTo("done")}
               >
                 <span className="sidebar-link-number"><Award size={14} /></span>
                 <span>إتمام الدورة</span>
-              </div>
+              </button>
               <a
                 href="/poster.html"
                 target="_blank"
@@ -1222,7 +1290,14 @@ export default function App() {
 
                     <div className="flow-step-list">
                       {content.stages.map((stage) => (
-                        <div key={stage.id} className="flow-step-item">
+                        <div
+                          key={stage.id}
+                          role="button"
+                          tabIndex={0}
+                          className="flow-step-item"
+                          onClick={() => goTo(stage.id)}
+                          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goTo(stage.id); } }}
+                        >
                           <div className="flow-step-item-number">{stage.num}</div>
                           <div className="flow-step-item-content">
                             <h4>{stage.title}</h4>
@@ -1238,7 +1313,7 @@ export default function App() {
                       className="cta-button"
                       onClick={() => goTo("s1")}
                     >
-                      ابدأ الدورة الآن <ArrowRight size={18} />
+                      ابدأ الدورة الآن <ArrowLeft size={18} />
                     </button>
                   </div>
                 </div>
@@ -1302,7 +1377,7 @@ export default function App() {
 
                   <div className="stage-footer-nav" style={{ justifyContent: "center" }}>
                     <button className="nav-link-btn primary" onClick={() => goTo("s1")}>
-                      ابدأ مراحل الدورة الآن <ArrowRight size={16} />
+                      ابدأ مراحل الدورة الآن <ArrowLeft size={16} />
                     </button>
                   </div>
                 </div>
@@ -1570,7 +1645,7 @@ export default function App() {
                         className="pdf-download-btn"
                         onClick={() => downloadRecordPDF(stage)}
                       >
-                        🖨 تحميل النموذج كملف PDF للطباعة
+                        <Printer size={16} /> تحميل النموذج كملف PDF للطباعة
                       </button>
                     </div>
 
@@ -1583,7 +1658,7 @@ export default function App() {
                     {/* Self Check Questions */}
                     {stage.quiz && stage.quiz.length > 0 && (
                       <div className="self-check-box">
-                        <h3><HelpCircle size={20} />🧪 اختبر فهمك للمرحلة</h3>
+                        <h3><HelpCircle size={20} /> اختبر فهمك للمرحلة</h3>
                         {stage.quiz.map((q, qIdx) => {
                           const questionKey = `${stage.id}-q${qIdx}`;
                           const selectedOpt = quizAnswers[questionKey];
@@ -1633,25 +1708,25 @@ export default function App() {
                       </div>
                     )}
 
-                    {/* Footer Navigation */}
+                    {/* Footer Navigation — RTL-correct directional arrows */}
                     <div className="stage-footer-nav">
                       {sIdx === 0 ? (
                         <button className="nav-link-btn" onClick={() => goTo("intro")}>
-                          <ArrowLeft size={16} /> العودة للمقدمة
+                          <ArrowRight size={16} /> العودة للمقدمة
                         </button>
                       ) : (
                         <button className="nav-link-btn" onClick={() => goTo(content.stages[sIdx - 1].id)}>
-                          <ArrowLeft size={16} /> المرحلة السابقة
+                          <ArrowRight size={16} /> المرحلة السابقة
                         </button>
                       )}
 
                       {sIdx === content.stages.length - 1 ? (
                         <button className="nav-link-btn primary" onClick={() => goTo("done")}>
-                          إتمام الدورة <ArrowRight size={16} />
+                          إتمام الدورة <ArrowLeft size={16} />
                         </button>
                       ) : (
                         <button className="nav-link-btn primary" onClick={() => goTo(content.stages[sIdx + 1].id)}>
-                          المرحلة التالية <ArrowRight size={16} />
+                          المرحلة التالية <ArrowLeft size={16} />
                         </button>
                       )}
                     </div>
@@ -1670,7 +1745,41 @@ export default function App() {
                     <p>{content.references.description}</p>
                   </div>
 
-                  <div className="references-grid" style={{ display: "flex", flexDirection: "column", gap: "25px", marginTop: "20px", marginBottom: "40px" }}>
+                  {/* Search & Filter Toolbar */}
+                  <div className="refs-toolbar">
+                    <div style={{ position: "relative", flex: 1, maxWidth: "360px", display: "flex", alignItems: "center" }}>
+                      <Search size={16} style={{ position: "absolute", right: "12px", color: "var(--text-muted)", pointerEvents: "none" }} />
+                      <input
+                        type="search"
+                        className="refs-search-input"
+                        style={{ paddingRight: "36px", maxWidth: "100%" }}
+                        placeholder="ابحث في المراجع أو الرموز..."
+                        value={refSearch}
+                        onChange={(e) => setRefSearch(e.target.value)}
+                      />
+                    </div>
+                    <div className="refs-filter-pills">
+                      {[
+                        { key: "all", label: "الكل" },
+                        { key: "pdf", label: "PDF" },
+                        { key: "excel", label: "Excel" },
+                        { key: "audio", label: "بودكاست" },
+                        { key: "video", label: "فيديو" },
+                        { key: "image", label: "إنفوجرافيك" }
+                      ].map((f) => (
+                        <button
+                          key={f.key}
+                          type="button"
+                          className={`filter-pill-btn ${refFilter === f.key ? "active" : ""}`}
+                          onClick={() => setRefFilter(f.key)}
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="references-grid" style={{ display: "flex", flexDirection: "column", gap: "25px", marginTop: "16px", marginBottom: "40px" }}>
                     {content.references.categories && content.references.categories.length > 0 ? (
                       content.references.categories.map((category, catIdx) => {
                         const IconComponent = {
@@ -1681,21 +1790,40 @@ export default function App() {
                           FileText: FileText
                         }[category.icon] || BookOpen;
 
+                        const query = refSearch.trim().toLowerCase();
+                        const filteredItems = category.items.filter((item) => {
+                          const matchesType =
+                            refFilter === "all" ||
+                            (refFilter === "pdf" && item.pdfUrl) ||
+                            (refFilter === "excel" && item.excelUrl) ||
+                            (refFilter === "audio" && item.audioUrl) ||
+                            (refFilter === "video" && item.videoUrl) ||
+                            (refFilter === "image" && item.imageUrl);
+                          const matchesQuery =
+                            !query ||
+                            (item.title && item.title.toLowerCase().includes(query)) ||
+                            (item.code && item.code.toLowerCase().includes(query)) ||
+                            (item.description && item.description.toLowerCase().includes(query));
+                          return matchesType && matchesQuery;
+                        });
+
+                        if (filteredItems.length === 0) return null;
+
                         return (
                           <div key={catIdx} className="info-card" style={{ padding: "24px" }}>
-                            <h3 style={{ display: "flex", alignItems: "center", gap: "10px", borderBottom: "2px solid var(--border-glass)", paddingBottom: "10px", marginBottom: "20px", color: "var(--primary)" }}>
+                            <h3 style={{ display: "flex", alignItems: "center", gap: "10px", borderBottom: "2px solid var(--border-subtle)", paddingBottom: "10px", marginBottom: "20px", color: "var(--primary)" }}>
                               <IconComponent size={22} />
                               {category.name}
                             </h3>
 
-                            <div className="references-items-container" style={{ display: "grid", gridTemplateColumns: "1fr", gap: "20px" }}>
-                              {category.items.map((item, itemIdx) => (
-                                <div key={itemIdx} className="reference-item-card" style={{ padding: "18px", borderRadius: "var(--radius-md)", border: "1px solid var(--border-glass)", background: "var(--surface-card)", transition: "var(--transition)" }}>
+                            <div className="references-items-container">
+                              {filteredItems.map((item, itemIdx) => (
+                                <div key={itemIdx} className="reference-item-card">
                                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "10px", marginBottom: "12px" }}>
-                                    <h4 style={{ margin: 0, fontSize: "1.1rem", fontWeight: "bold", color: "var(--text-main)" }}>
+                                    <h4 style={{ margin: 0, fontSize: "1.05rem", fontWeight: "bold", color: "var(--text-main)" }}>
                                       {item.title}
                                     </h4>
-                                    <span className="hero-card-badge" style={{ margin: 0, background: "var(--primary-glow)", color: "var(--primary)", border: "1px solid var(--primary)" }}>
+                                    <span className="hero-card-badge" style={{ margin: 0, background: "var(--primary-glow)", color: "var(--primary)", border: "1px solid var(--primary)", fontFamily: "var(--font-mono)" }}>
                                       {item.code}
                                     </span>
                                   </div>
@@ -1705,21 +1833,21 @@ export default function App() {
                                   </p>
 
                                   <div style={{ background: "var(--secondary-glow)", borderRight: "3px solid var(--secondary)", padding: "12px", borderRadius: "var(--radius-sm)", marginBottom: "15px" }}>
-                                    <strong style={{ color: "var(--secondary)", fontSize: "0.88rem", display: "block", marginBottom: "4px" }}>
+                                    <strong style={{ color: "var(--secondary)", fontSize: "0.86rem", display: "block", marginBottom: "4px" }}>
                                       الارتباط بالدورة المستندية للمختبر:
                                     </strong>
-                                    <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--text-main)", lineHeight: "1.5" }}>
+                                    <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--text-main)", lineHeight: "1.5" }}>
                                       {item.relevance}
                                     </p>
                                   </div>
 
                                   <div>
-                                    <strong style={{ color: "var(--primary)", fontSize: "0.88rem", display: "block", marginBottom: "8px" }}>
+                                    <strong style={{ color: "var(--primary)", fontSize: "0.86rem", display: "block", marginBottom: "8px" }}>
                                       أهم محتويات المرجع المتضمنة بالدورة:
                                     </strong>
                                     <ul style={{ paddingRight: "20px", margin: 0, display: "flex", flexDirection: "column", gap: "6px" }}>
                                       {item.keyPoints.map((point, ptIdx) => (
-                                        <li key={ptIdx} style={{ fontSize: "0.88rem", color: "var(--text-muted)", listStyleType: "square" }}>
+                                        <li key={ptIdx} style={{ fontSize: "0.86rem", color: "var(--text-muted)", listStyleType: "square" }}>
                                           {point}
                                         </li>
                                       ))}
@@ -1727,44 +1855,44 @@ export default function App() {
                                   </div>
 
                                   {(item.pdfUrl || item.excelUrl || item.audioUrl || item.imageUrl || item.videoUrl) && (
-                                    <div style={{ marginTop: "15px", paddingTop: "15px", borderTop: "1px dashed var(--border-glass)", display: "flex", flexDirection: "column", gap: "15px" }}>
+                                    <div style={{ marginTop: "15px", paddingTop: "15px", borderTop: "1px dashed var(--border-subtle)", display: "flex", flexDirection: "column", gap: "15px" }}>
                                       {item.imageUrl && (
-                                        <div className="infographic-preview-container" style={{ position: "relative", overflow: "hidden", borderRadius: "var(--radius-md)", border: "1px solid var(--border-glass)", background: "rgba(0,0,0,0.2)", padding: "10px", width: "100%" }}>
+                                        <div className="infographic-preview-container" style={{ position: "relative", overflow: "hidden", borderRadius: "var(--radius-md)", border: "1px solid var(--border-subtle)", background: "var(--bg-alt)", padding: "10px", width: "100%" }}>
                                           <img
                                             src={item.imageUrl}
                                             alt={item.title}
-                                            style={{ width: "100%", height: "auto", borderRadius: "var(--radius-sm)", display: "block" }}
+                                            onClick={() => setLightboxItem({ src: item.imageUrl, title: item.title })}
+                                            style={{ width: "100%", height: "auto", borderRadius: "var(--radius-sm)", display: "block", cursor: "zoom-in" }}
                                           />
                                           <div style={{ marginTop: "10px", display: "flex", gap: "10px", flexWrap: "wrap" }}>
                                             <a
                                               href={item.imageUrl}
-                                              download="infographic_sample_cycle.png"
+                                              download={item.imageUrl.split("/").pop() || "infographic.png"}
                                               className="pdf-download-btn"
                                               style={{ margin: 0, padding: "8px 16px", fontSize: "0.85rem", display: "inline-flex", alignItems: "center", gap: "8px", textDecoration: "none", width: "auto" }}
                                             >
-                                              📥 تحميل الصورة بدقة عالية
+                                              <Download size={16} /> تحميل الصورة بدقة عالية
                                             </a>
-                                            <a
-                                              href={item.imageUrl}
-                                              target="_blank"
-                                              rel="noopener noreferrer"
-                                              className="pdf-download-btn"
-                                              style={{ margin: 0, padding: "8px 16px", fontSize: "0.85rem", display: "inline-flex", alignItems: "center", gap: "8px", textDecoration: "none", width: "auto", background: "rgba(255,255,255,0.05)", border: "1px solid var(--border-glass)" }}
+                                            <button
+                                              type="button"
+                                              onClick={() => setLightboxItem({ src: item.imageUrl, title: item.title })}
+                                              className="pdf-download-btn btn-ghost"
+                                              style={{ margin: 0, padding: "8px 16px", fontSize: "0.85rem", display: "inline-flex", alignItems: "center", gap: "8px", width: "auto" }}
                                             >
-                                              🔍 عرض بحجمها الكامل
-                                            </a>
+                                              <Maximize2 size={16} /> عرض بحجمها الكامل
+                                            </button>
                                           </div>
                                         </div>
                                       )}
 
-                                      <div style={{ display: "flex", flexWrap: "wrap", gap: "15px", alignItems: "center", width: "100%" }}>
+                                      <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "stretch", width: "100%" }}>
                                         {item.pdfUrl && (
                                           <a
                                             href={item.pdfUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="pdf-download-btn"
-                                            style={{ margin: 0, padding: "8px 16px", fontSize: "0.85rem", display: "inline-flex", alignItems: "center", gap: "8px", textDecoration: "none", width: "auto" }}
+                                            style={{ margin: 0, padding: "9px 16px", fontSize: "0.85rem", display: "inline-flex", alignItems: "center", gap: "8px", textDecoration: "none", width: "auto" }}
                                           >
                                             <FileText size={16} />
                                             تحميل / عرض مرجع PDF
@@ -1775,8 +1903,8 @@ export default function App() {
                                           <a
                                             href={item.excelUrl}
                                             download
-                                            className="pdf-download-btn"
-                                            style={{ margin: 0, padding: "8px 16px", fontSize: "0.85rem", display: "inline-flex", alignItems: "center", gap: "8px", textDecoration: "none", width: "auto" }}
+                                            className="pdf-download-btn btn-excel"
+                                            style={{ margin: 0, padding: "9px 16px", fontSize: "0.85rem", display: "inline-flex", alignItems: "center", gap: "8px", textDecoration: "none", width: "auto" }}
                                           >
                                             <FileSpreadsheet size={16} />
                                             تحميل ملف Excel
@@ -1784,27 +1912,29 @@ export default function App() {
                                         )}
 
                                         {item.audioUrl && (
-                                          <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: 1, minWidth: "240px" }}>
-                                            <span style={{ fontSize: "0.78rem", fontWeight: "bold", color: "var(--text-muted)", display: "flex", alignItems: "center", gap: "4px" }}>
-                                              <Play size={12} /> ملخص صوتي للمرجع:
+                                          <div className="media-player-card">
+                                            <span className="media-player-label">
+                                              <Headphones size={15} className="color-primary" /> ملخص صوتي للمرجع
                                             </span>
                                             <audio
                                               src={item.audioUrl}
                                               controls
-                                              style={{ width: "100%", height: "36px", borderRadius: "18px" }}
+                                              preload="metadata"
+                                              style={{ width: "100%", height: "38px" }}
                                             />
                                           </div>
                                         )}
 
                                         {item.videoUrl && (
-                                          <div style={{ display: "flex", flexDirection: "column", gap: "6px", flex: 1, minWidth: "280px", maxWidth: "500px" }}>
-                                            <span style={{ fontSize: "0.78rem", fontWeight: "bold", color: "var(--text-muted)", display: "flex", alignItems: "center", gap: "4px" }}>
-                                              📹 الشرح المرئي للمرجع:
+                                          <div className="media-player-card" style={{ maxWidth: "520px" }}>
+                                            <span className="media-player-label">
+                                              <Video size={15} className="color-primary" /> الشرح المرئي للمرجع
                                             </span>
                                             <video
                                               src={item.videoUrl}
                                               controls
-                                              style={{ width: "100%", borderRadius: "var(--radius-md)", border: "1px solid var(--border-glass)" }}
+                                              preload="metadata"
+                                              style={{ width: "100%", borderRadius: "var(--radius-sm)", border: "1px solid var(--border-subtle)" }}
                                             />
                                           </div>
                                         )}
@@ -1818,7 +1948,7 @@ export default function App() {
                         );
                       })
                     ) : (
-                      <div className="info-card" style={{ textAlign: "center", padding: "40px 20px", background: "var(--surface-card)", border: "1px dashed var(--border-glass)", borderRadius: "var(--radius-md)" }}>
+                      <div className="info-card" style={{ textAlign: "center", padding: "40px 20px", background: "var(--surface-card)", border: "1px dashed var(--border-subtle)", borderRadius: "var(--radius-md)" }}>
                         <Library size={48} style={{ color: "var(--primary)", opacity: 0.7, margin: "0 auto 15px" }} />
                         <h4 style={{ margin: "0 0 8px 0", fontSize: "1.15rem", fontWeight: "bold", color: "var(--text-main)" }}>قريباً...</h4>
                         <p style={{ margin: 0, fontSize: "0.92rem", color: "var(--text-muted)", lineHeight: "1.5" }}>سيتم إضافة المراجع والمصادر التعليمية وربط ملفاتها قريباً.</p>
@@ -1831,7 +1961,7 @@ export default function App() {
                       <Home size={16} /> العودة للمقدمة
                     </button>
                     <button className="nav-link-btn primary" onClick={() => goTo("s1")}>
-                      بدء مراحل الدورة <ArrowRight size={16} />
+                      بدء مراحل الدورة <ArrowLeft size={16} />
                     </button>
                   </div>
                 </div>
@@ -1840,7 +1970,25 @@ export default function App() {
               {/* ── DONE / COMPLETION SECTION ── */}
               {currentSection === "done" && (
                 <div className="fade-in-section">
-
+                  <div className="completion-hero-card">
+                    <div>
+                      <span className="hero-card-badge" style={{ background: "rgba(255,255,255,0.16)", border: "1px solid rgba(255,255,255,0.28)", color: "#fff" }}>
+                        ملخص الإتمام والتقييم
+                      </span>
+                      <h2>تهانينا على إتمام الدورة المستندية</h2>
+                      <p>
+                        لقد استعرضت المراحل الخمس الكاملة لدورة العينات وفق متطلبات الجودة والتتبع المعتمدة. يمكنك طباعة البوستر المرجعي أو مراجعة أي مرحلة مباشرةً من الجدول أدناه.
+                      </p>
+                    </div>
+                    <div className="completion-score-box">
+                      <div className="completion-score-value">
+                        {totalQuizQuestions > 0 ? `${Math.round((score / totalQuizQuestions) * 100)}%` : "100%"}
+                      </div>
+                      <div className="completion-score-label">
+                        الاختبار: {score} / {totalQuizQuestions}
+                      </div>
+                    </div>
+                  </div>
 
                   {/* Summary table of all 5 stages */}
                   <table className="completion-table-widget">
@@ -1862,12 +2010,21 @@ export default function App() {
                     </tbody>
                   </table>
 
-                  <div className="stage-footer-nav" style={{ justifyContent: "center", gap: "20px" }}>
+                  <div className="stage-footer-nav" style={{ justifyContent: "center", gap: "16px", flexWrap: "wrap" }}>
                     <button className="nav-link-btn" onClick={() => goTo("intro")}>
                       <Home size={16} /> العودة إلى البداية
                     </button>
+                    <a
+                      href="/poster.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="nav-link-btn"
+                      style={{ textDecoration: "none" }}
+                    >
+                      <Printer size={16} /> فتح بوستر A4
+                    </a>
                     <button className="nav-link-btn primary" onClick={() => goTo("s1")}>
-                      مراجعة المرحلة الأولى
+                      مراجعة المرحلة الأولى <ArrowLeft size={16} />
                     </button>
                   </div>
                 </div>
@@ -1878,59 +2035,127 @@ export default function App() {
         </>
       )}
 
-      {/* Mobile Bottom Tab Navigation */}
-      {currentSection !== "login" && (
-        <nav className="mobile-nav-bar">
+      {/* Mobile & Tablet 5-Tab Bottom Navigation */}
+      {currentSection !== "login" && isLaunched && (
+        <nav className="mobile-nav-bar" aria-label="التنقل السريع">
           <div className="mobile-nav-inner">
             <button
+              type="button"
               className={`mobile-nav-btn ${currentSection === "intro" ? "active" : ""}`}
               onClick={() => goTo("intro")}
             >
-              <div className="mobile-nav-icon-circle">🏠</div>
+              <div className="mobile-nav-icon-circle"><Home size={16} /></div>
               <span>المقدمة</span>
             </button>
 
             <button
-              className={`mobile-nav-btn ${currentSection === "presenter" ? "active" : ""}`}
-              onClick={() => goTo("presenter")}
+              type="button"
+              className={`mobile-nav-btn ${content.stages.some((s) => s.id === currentSection) ? "active" : ""}`}
+              onClick={() => setStagesDrawerOpen(true)}
             >
-              <div className="mobile-nav-icon-circle">👤</div>
-              <span>المقدم</span>
+              <div className="mobile-nav-icon-circle"><Layers size={16} /></div>
+              <span>المراحل</span>
             </button>
 
-            {content.stages.map((stage) => {
-              const isCompleted = completedStages.has(stage.id);
-              return (
-                <button
-                  key={stage.id}
-                  className={`mobile-nav-btn ${currentSection === stage.id ? "active" : ""} ${isCompleted ? "completed" : ""}`}
-                  onClick={() => goTo(stage.id)}
-                >
-                  <div className="mobile-nav-icon-circle">
-                    {isCompleted ? "✓" : stage.num}
-                  </div>
-                  <span>{stage.title.split(": ")[1].split(" ")[0]}</span>
-                </button>
-              );
-            })}
-
             <button
+              type="button"
               className={`mobile-nav-btn ${currentSection === "references" ? "active" : ""}`}
               onClick={() => goTo("references")}
             >
-              <div className="mobile-nav-icon-circle">📚</div>
+              <div className="mobile-nav-icon-circle"><Library size={16} /></div>
               <span>المراجع</span>
             </button>
 
             <button
+              type="button"
+              className={`mobile-nav-btn ${currentSection === "presenter" ? "active" : ""}`}
+              onClick={() => goTo("presenter")}
+            >
+              <div className="mobile-nav-icon-circle"><User size={16} /></div>
+              <span>المقدم</span>
+            </button>
+
+            <button
+              type="button"
               className={`mobile-nav-btn ${currentSection === "done" ? "active" : ""}`}
               onClick={() => goTo("done")}
             >
-              <div className="mobile-nav-icon-circle">🏆</div>
-              <span>إتمام</span>
+              <div className="mobile-nav-icon-circle"><Award size={16} /></div>
+              <span>الإتمام</span>
             </button>
           </div>
         </nav>
+      )}
+
+      {/* Stages Drawer Sheet (Mobile & Tablet) */}
+      {stagesDrawerOpen && (
+        <div
+          className="stages-drawer-backdrop"
+          onClick={() => setStagesDrawerOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="اختيار المرحلة"
+        >
+          <div className="stages-drawer-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="stages-drawer-header">
+              <span>المراحل الخمس للدورة المستندية</span>
+              <button
+                type="button"
+                className="action-icon-btn"
+                onClick={() => setStagesDrawerOpen(false)}
+                aria-label="إغلاق"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            {content.stages.map((stage) => {
+              const isCompleted = completedStages.has(stage.id);
+              const isActive = currentSection === stage.id;
+              return (
+                <button
+                  type="button"
+                  key={stage.id}
+                  className={`drawer-stage-btn ${isActive ? "active" : ""}`}
+                  onClick={() => {
+                    goTo(stage.id);
+                    setStagesDrawerOpen(false);
+                  }}
+                >
+                  <span className="drawer-stage-num">
+                    {isCompleted ? <Check size={14} strokeWidth={3} /> : stage.num}
+                  </span>
+                  <span>{stage.title}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* In-App Infographic Lightbox Modal */}
+      {lightboxItem && (
+        <div
+          className="lightbox-backdrop"
+          onClick={() => setLightboxItem(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxItem.title}
+        >
+          <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
+            <div className="lightbox-header">
+              <span>{lightboxItem.title}</span>
+              <button
+                type="button"
+                className="action-icon-btn"
+                onClick={() => setLightboxItem(null)}
+                aria-label="إغلاق المعاينة"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <img src={lightboxItem.src} alt={lightboxItem.title} />
+          </div>
+        </div>
       )}
     </div>
   );
