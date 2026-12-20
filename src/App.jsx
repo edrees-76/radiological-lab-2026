@@ -32,7 +32,9 @@ import {
   Headphones,
   Video,
   Layers,
-  Search
+  Search,
+  Globe,
+  ExternalLink
 } from "lucide-react";
 import content from "./content.json";
 import labBg from "./assets/lab_bg.png";
@@ -1370,12 +1372,37 @@ export default function App() {
                             <MapPin size={14} className="color-primary" />
                             <span>{content.presenter.contact.location}</span>
                           </div>
+                          {content.presenter.contact.website && (
+                            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                              <Globe size={14} className="color-primary" />
+                              <a
+                                href={content.presenter.contact.website}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{ color: "var(--primary)", textDecoration: "none", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: "5px" }}
+                              >
+                                <span>الصفحة الشخصية والسيرة الذاتية</span>
+                                <ExternalLink size={12} />
+                              </a>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  <div className="stage-footer-nav" style={{ justifyContent: "center" }}>
+                  <div className="stage-footer-nav" style={{ justifyContent: "center", flexWrap: "wrap", gap: "12px" }}>
+                    {content.presenter.contact.website && (
+                      <a
+                        href={content.presenter.contact.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="nav-link-btn"
+                        style={{ textDecoration: "none" }}
+                      >
+                        <Globe size={16} /> زيارة الصفحة الشخصية للمصمم <ExternalLink size={14} />
+                      </a>
+                    )}
                     <button className="nav-link-btn primary" onClick={() => goTo("s1")}>
                       ابدأ مراحل الدورة الآن <ArrowLeft size={16} />
                     </button>
